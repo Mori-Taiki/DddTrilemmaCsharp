@@ -3,7 +3,7 @@ using Demo.Domain;
 
 namespace Demo.Tests;
 
-public sealed class 閲覧判定サービス異常系テスト
+public sealed class 障害とキャンセルのテスト
 {
     [Fact]
     public async Task 事実取得の障害は業務上の拒否に変換されない()
