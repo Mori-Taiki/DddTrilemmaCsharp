@@ -54,7 +54,7 @@ def check(implementation, variant, model, setter_diagnostic):
 
         invalid_operations = [
             ("利用者IDとストーリーIDは取り違えられない",
-             "public static void Run(ストーリー story) => 閲覧判定.開始(story, new ストーリーID(\"s\"));", "CS1503"),
+             "public static void Run(ストーリー story) => 閲覧判定.開始する(story, new ストーリーID(\"s\"));", "CS1503"),
             ("公開範囲を外から直接書き換えられない",
              "public static void Run(ストーリー story) { story.公開範囲 = new 公開範囲.全体公開(); }", setter_diagnostic),
         ]

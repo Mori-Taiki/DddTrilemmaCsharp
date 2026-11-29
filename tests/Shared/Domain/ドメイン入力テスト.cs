@@ -29,7 +29,7 @@ public sealed class ドメイン入力テスト
         var story = ストーリーを作成する();
 
         Assert.Throws<ArgumentNullException>(missingParameter, () =>
-            閲覧判定.開始(
+            閲覧判定.開始する(
                 missingParameter == "story" ? null! : story,
                 missingParameter == "viewer" ? null! : new 利用者ID("reader")
             )

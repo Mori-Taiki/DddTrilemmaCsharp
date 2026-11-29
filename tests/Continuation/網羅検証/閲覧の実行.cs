@@ -9,7 +9,7 @@ internal static class 閲覧の実行
     {
         var story = 入力.ストーリー.作成する();
         var reader = 入力.閲覧者;
-        var decision = 閲覧判定.開始(story, reader.ID);
+        var decision = 閲覧判定.開始する(story, reader.ID);
         var requested = new List<取得する事実>();
 
         // 期待値を受け取らず、実際の要求にだけ回答する。

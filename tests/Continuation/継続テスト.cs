@@ -14,7 +14,7 @@ public sealed class 継続テスト
             new 料金区分.有料()
         );
         var follow = Assert.IsType<フォロー確認が必要>(
-            Assert.IsType<事実取得待ち>(閲覧判定.開始(story, new 利用者ID("reader"))).要求
+            Assert.IsType<事実取得待ち>(閲覧判定.開始する(story, new 利用者ID("reader"))).要求
         );
 
         var denied = follow.再開する(new フォロー確認結果(false));
@@ -53,10 +53,10 @@ public sealed class 継続テスト
             new 料金区分.有料()
         );
         var freeFollow = Assert.IsType<フォロー確認が必要>(
-            Assert.IsType<事実取得待ち>(閲覧判定.開始(free, new 利用者ID("first"))).要求
+            Assert.IsType<事実取得待ち>(閲覧判定.開始する(free, new 利用者ID("first"))).要求
         );
         var paidFollow = Assert.IsType<フォロー確認が必要>(
-            Assert.IsType<事実取得待ち>(閲覧判定.開始(paid, new 利用者ID("second"))).要求
+            Assert.IsType<事実取得待ち>(閲覧判定.開始する(paid, new 利用者ID("second"))).要求
         );
 
         // 作成と逆の順番で再開しても、別の判定の値が混ざらない。

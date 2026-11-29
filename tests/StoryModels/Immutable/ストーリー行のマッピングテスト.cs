@@ -18,7 +18,7 @@ public sealed class ストーリー行のマッピングテスト
             料金区分 = price,
         };
 
-        Assert.Throws<InvalidOperationException>(() => row.ストーリーに復元する());
+        Assert.Throws<InvalidOperationException>(() => row.復元する());
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class ストーリー行のマッピングテスト
         Assert.Equal("全体公開", row.公開範囲);
         row.反映する(result.変更後);
         Assert.Equal("フォロワー限定", row.公開範囲);
-        Assert.Equal(result.変更後, row.ストーリーに復元する());
+        Assert.Equal(result.変更後, row.復元する());
         Assert.IsType<公開範囲.全体公開>(before.公開範囲);
     }
 }

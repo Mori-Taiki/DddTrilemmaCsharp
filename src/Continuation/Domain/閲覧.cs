@@ -8,7 +8,7 @@ public sealed record 拒否(閲覧拒否理由 理由) : 閲覧結果;
 
 public closed record 閲覧判定
 {
-    public static 閲覧判定 開始(ストーリー story, 利用者ID viewer)
+    public static 閲覧判定 開始する(ストーリー story, 利用者ID viewer)
     {
         ArgumentNullException.ThrowIfNull(story);
         ArgumentNullException.ThrowIfNull(viewer);
@@ -23,16 +23,16 @@ public closed record 閲覧判定
 
         return visibility switch
         {
-            公開範囲.全体公開 => 料金を判定する(),
+            公開範囲.全体公開 => 料金区分を確認する(),
             公開範囲.フォロワー限定 => new 事実取得待ち(
                 new フォロー確認が必要(viewer, author, fact =>
                     fact.フォローしている
-                        ? 料金を判定する()
+                        ? 料金区分を確認する()
                         : new 判定完了(new 拒否(閲覧拒否理由.フォローが必要)))
             ),
         };
 
-        閲覧判定 料金を判定する() => price switch
+        閲覧判定 料金区分を確認する() => price switch
         {
             料金区分.無料 => new 判定完了(new 許可()),
             料金区分.有料 => new 事実取得待ち(

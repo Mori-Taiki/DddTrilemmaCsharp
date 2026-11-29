@@ -15,7 +15,7 @@ public sealed class 閲覧仕様テスト
         );
         var viewer = new 利用者ID("author");
 
-        var 開始時点 = 閲覧判定.開始(story, viewer);
+        var 開始時点 = 閲覧判定.開始する(story, viewer);
 
         Assert.Equal(new 許可(), Assert.IsType<判定完了>(開始時点).結果);
     }
@@ -31,7 +31,7 @@ public sealed class 閲覧仕様テスト
         );
         var viewer = new 利用者ID("author");
 
-        var 開始時点 = 閲覧判定.開始(story, viewer);
+        var 開始時点 = 閲覧判定.開始する(story, viewer);
 
         Assert.Equal(new 許可(), Assert.IsType<判定完了>(開始時点).結果);
     }
@@ -47,7 +47,7 @@ public sealed class 閲覧仕様テスト
         );
         var viewer = new 利用者ID("author");
 
-        var 開始時点 = 閲覧判定.開始(story, viewer);
+        var 開始時点 = 閲覧判定.開始する(story, viewer);
 
         Assert.Equal(new 許可(), Assert.IsType<判定完了>(開始時点).結果);
     }
@@ -63,7 +63,7 @@ public sealed class 閲覧仕様テスト
         );
         var viewer = new 利用者ID("author");
 
-        var 開始時点 = 閲覧判定.開始(story, viewer);
+        var 開始時点 = 閲覧判定.開始する(story, viewer);
 
         Assert.Equal(new 許可(), Assert.IsType<判定完了>(開始時点).結果);
     }
@@ -79,7 +79,7 @@ public sealed class 閲覧仕様テスト
         );
         var viewer = new 利用者ID("reader");
 
-        var 開始時点 = 閲覧判定.開始(story, viewer);
+        var 開始時点 = 閲覧判定.開始する(story, viewer);
 
         Assert.Equal(new 許可(), Assert.IsType<判定完了>(開始時点).結果);
     }
@@ -95,7 +95,7 @@ public sealed class 閲覧仕様テスト
         );
         var viewer = new 利用者ID("reader");
 
-        var 開始時点 = 閲覧判定.開始(story, viewer);
+        var 開始時点 = 閲覧判定.開始する(story, viewer);
         var フォロー確認 = Assert.IsType<フォロー確認が必要>(
             Assert.IsType<事実取得待ち>(開始時点).要求
         );
@@ -117,7 +117,7 @@ public sealed class 閲覧仕様テスト
         );
         var viewer = new 利用者ID("reader");
 
-        var 開始時点 = 閲覧判定.開始(story, viewer);
+        var 開始時点 = 閲覧判定.開始する(story, viewer);
         var フォロー確認 = Assert.IsType<フォロー確認が必要>(
             Assert.IsType<事実取得待ち>(開始時点).要求
         );
@@ -142,7 +142,7 @@ public sealed class 閲覧仕様テスト
         );
         var viewer = new 利用者ID("reader");
 
-        var 開始時点 = 閲覧判定.開始(story, viewer);
+        var 開始時点 = 閲覧判定.開始する(story, viewer);
         var VIP会員確認 = Assert.IsType<VIP会員確認が必要>(
             Assert.IsType<事実取得待ち>(開始時点).要求
         );
@@ -163,7 +163,7 @@ public sealed class 閲覧仕様テスト
         );
         var viewer = new 利用者ID("reader");
 
-        var 開始時点 = 閲覧判定.開始(story, viewer);
+        var 開始時点 = 閲覧判定.開始する(story, viewer);
         var VIP会員確認 = Assert.IsType<VIP会員確認が必要>(
             Assert.IsType<事実取得待ち>(開始時点).要求
         );
@@ -190,7 +190,7 @@ public sealed class 閲覧仕様テスト
         );
         var viewer = new 利用者ID("reader");
 
-        var 開始時点 = 閲覧判定.開始(story, viewer);
+        var 開始時点 = 閲覧判定.開始する(story, viewer);
         var VIP会員確認 = Assert.IsType<VIP会員確認が必要>(
             Assert.IsType<事実取得待ち>(開始時点).要求
         );
@@ -217,7 +217,7 @@ public sealed class 閲覧仕様テスト
         );
         var viewer = new 利用者ID("reader");
 
-        var 開始時点 = 閲覧判定.開始(story, viewer);
+        var 開始時点 = 閲覧判定.開始する(story, viewer);
         var フォロー確認 = Assert.IsType<フォロー確認が必要>(
             Assert.IsType<事実取得待ち>(開始時点).要求
         );
@@ -244,7 +244,7 @@ public sealed class 閲覧仕様テスト
         );
         var viewer = new 利用者ID("reader");
 
-        var 開始時点 = 閲覧判定.開始(story, viewer);
+        var 開始時点 = 閲覧判定.開始する(story, viewer);
         var フォロー確認 = Assert.IsType<フォロー確認が必要>(
             Assert.IsType<事実取得待ち>(開始時点).要求
         );
@@ -277,7 +277,7 @@ public sealed class 閲覧仕様テスト
         );
         var viewer = new 利用者ID("reader");
 
-        var 開始時点 = 閲覧判定.開始(story, viewer);
+        var 開始時点 = 閲覧判定.開始する(story, viewer);
         var フォロー確認 = Assert.IsType<フォロー確認が必要>(
             Assert.IsType<事実取得待ち>(開始時点).要求
         );
@@ -310,7 +310,7 @@ public sealed class 閲覧仕様テスト
         );
         var viewer = new 利用者ID("reader");
 
-        var 開始時点 = 閲覧判定.開始(story, viewer);
+        var 開始時点 = 閲覧判定.開始する(story, viewer);
         var フォロー確認 = Assert.IsType<フォロー確認が必要>(
             Assert.IsType<事実取得待ち>(開始時点).要求
         );

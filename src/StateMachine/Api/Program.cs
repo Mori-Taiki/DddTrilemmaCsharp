@@ -42,7 +42,7 @@ app.MapGet("/", () =>
     }
 );
 
-app.ストーリーAPIを登録する();
+ストーリーAPI.登録する(app);
 
 app.Run();
 

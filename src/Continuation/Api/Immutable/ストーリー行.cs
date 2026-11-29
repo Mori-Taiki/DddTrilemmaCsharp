@@ -10,13 +10,13 @@ public sealed class ストーリー行
     public string 公開範囲 { get; set; } = "";
     public string 料金区分 { get; set; } = "";
 
-    public ストーリー ストーリーに復元する() =>
+    public ストーリー 復元する() =>
         new ストーリー(
             new ストーリーID(ID),
             new 利用者ID(作者),
-            境界変換.公開範囲に変換する(公開範囲)
+            境界変換.公開範囲にする(公開範囲)
                 ?? throw new InvalidOperationException("DBの公開範囲が不正です。"),
-            境界変換.料金区分に変換する(料金区分)
+            境界変換.料金区分にする(料金区分)
                 ?? throw new InvalidOperationException("DBの料金区分が不正です。")
         );
 

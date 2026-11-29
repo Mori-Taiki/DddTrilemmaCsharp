@@ -61,7 +61,7 @@ public sealed class 変更追跡テスト
         {
             var story = await db.ストーリー一覧.SingleAsync();
             var result = story.公開範囲を変える(
-                Demo.Api.境界変換.公開範囲に変換する(visibility)!,
+                Demo.Api.境界変換.公開範囲にする(visibility)!,
                 new 利用者ID(actor)
             );
             Assert.True(result == new 変更拒否(expectedReason), caseName);

@@ -29,8 +29,8 @@ public sealed class 障害とキャンセルのテスト
         var story = new ストーリー(
             new ストーリーID("story"),
             new 利用者ID("author"),
-            境界変換.公開範囲に変換する(visibility)!,
-            境界変換.料金区分に変換する(price)!
+            境界変換.公開範囲にする(visibility)!,
+            境界変換.料金区分にする(price)!
         );
         // 呼び出されるとIOExceptionになる取得先でも、先にキャンセルされる。
         var service = new 閲覧判定サービス(new 障害を起こす事実取得());

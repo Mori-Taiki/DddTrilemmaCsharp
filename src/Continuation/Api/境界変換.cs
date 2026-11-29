@@ -5,7 +5,7 @@ namespace Demo.Api;
 // 文字列を扱うHTTP・DB境界の変換。ドメインには文字列表現を持ち込まない。
 public static class 境界変換
 {
-    public static 公開範囲? 公開範囲に変換する(string? value) =>
+    public static 公開範囲? 公開範囲にする(string? value) =>
         value switch
         {
             "全体公開" => new 公開範囲.全体公開(),
@@ -13,7 +13,7 @@ public static class 境界変換
             _ => null,
         };
 
-    public static 料金区分? 料金区分に変換する(string? value) =>
+    public static 料金区分? 料金区分にする(string? value) =>
         value switch
         {
             "無料" => new 料金区分.無料(),

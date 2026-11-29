@@ -57,11 +57,11 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
     }
 
     private static 公開範囲 公開範囲を復元する(string value) =>
-        境界変換.公開範囲に変換する(value)
+        境界変換.公開範囲にする(value)
         ?? throw new InvalidOperationException("DBの公開範囲が不正です。");
 
     private static 料金区分 料金区分を復元する(string value) =>
-        境界変換.料金区分に変換する(value)
+        境界変換.料金区分にする(value)
         ?? throw new InvalidOperationException("DBの料金区分が不正です。");
 }
 

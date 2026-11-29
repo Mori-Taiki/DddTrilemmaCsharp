@@ -30,7 +30,7 @@ public sealed class 閲覧判定サービス(閲覧事実取得 facts)
     )
     {
         var trace = new List<string>();
-        var result = await 解釈する(閲覧判定.開始(story, viewer), trace, ct);
+        var result = await 解釈する(閲覧判定.開始する(story, viewer), trace, ct);
         return result switch
         {
             許可 => new(true, null, trace.ToArray(), trace.Count - 1),

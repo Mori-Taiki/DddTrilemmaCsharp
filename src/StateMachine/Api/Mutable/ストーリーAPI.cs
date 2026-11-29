@@ -5,7 +5,7 @@ namespace Demo.Api;
 
 public static class ストーリーAPI
 {
-    public static void ストーリーAPIを登録する(this WebApplication app)
+    public static void 登録する(WebApplication app)
     {
         app.MapGet("/stories", async (AppDb db, CancellationToken ct) =>
         {
@@ -62,7 +62,7 @@ public static class ストーリーAPI
                 CancellationToken ct
             ) =>
             {
-                var visibility = 境界変換.公開範囲に変換する(request.公開範囲);
+                var visibility = 境界変換.公開範囲にする(request.公開範囲);
                 if (
                     !利用者ID.作成を試みる(request.実行者, out var actor)
                     || !ストーリーID.作成を試みる(id, out var storyId)
