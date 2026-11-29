@@ -6,7 +6,7 @@ namespace Demo.Tests;
 public sealed class 閲覧事実取得テスト
 {
     [Fact]
-    public async Task 作者本人は全体公開の無料作品を追加取得なしで読める()
+    public async Task 作者本人は全体公開の無料ストーリーを追加取得なしで読める()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -17,7 +17,7 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 閲覧者 = "author", VIPである = false });
+        await database.保存する(new 会員 { 利用者ID = "author", VIPである = false });
         // 購入は保存しない。
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
         database.計測を開始する();
@@ -31,7 +31,7 @@ public sealed class 閲覧事実取得テスト
     }
 
     [Fact]
-    public async Task 作者本人は全体公開の有料作品を追加取得なしで読める()
+    public async Task 作者本人は全体公開の有料ストーリーを追加取得なしで読める()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -42,7 +42,7 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 閲覧者 = "author", VIPである = false });
+        await database.保存する(new 会員 { 利用者ID = "author", VIPである = false });
         // 購入は保存しない。
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
         database.計測を開始する();
@@ -56,7 +56,7 @@ public sealed class 閲覧事実取得テスト
     }
 
     [Fact]
-    public async Task 作者本人はフォロワー限定の無料作品を追加取得なしで読める()
+    public async Task 作者本人はフォロワー限定の無料ストーリーを追加取得なしで読める()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -67,7 +67,7 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 閲覧者 = "author", VIPである = false });
+        await database.保存する(new 会員 { 利用者ID = "author", VIPである = false });
         // 購入は保存しない。
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
         database.計測を開始する();
@@ -81,7 +81,7 @@ public sealed class 閲覧事実取得テスト
     }
 
     [Fact]
-    public async Task 作者本人はフォロワー限定の有料作品を追加取得なしで読める()
+    public async Task 作者本人はフォロワー限定の有料ストーリーを追加取得なしで読める()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -92,7 +92,7 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 閲覧者 = "author", VIPである = false });
+        await database.保存する(new 会員 { 利用者ID = "author", VIPである = false });
         // 購入は保存しない。
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
         database.計測を開始する();
@@ -106,7 +106,7 @@ public sealed class 閲覧事実取得テスト
     }
 
     [Fact]
-    public async Task 無料公開は作者以外も追加取得なしで読める()
+    public async Task 全体公開の無料ストーリーは作者以外も追加取得なしで読める()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -117,7 +117,7 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 閲覧者 = "reader", VIPである = false });
+        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
         // 購入は保存しない。
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
         database.計測を開始する();
@@ -131,7 +131,7 @@ public sealed class 閲覧事実取得テスト
     }
 
     [Fact]
-    public async Task 無料限定はフォロワーが読める()
+    public async Task フォロワー限定の無料ストーリーはフォロワーなら読める()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -141,8 +141,8 @@ public sealed class 閲覧事実取得テスト
             new 料金区分.無料()
         );
         await database.保存する(story);
-        await database.保存する(new フォロー { 閲覧者 = "reader", 作者 = "author" });
-        await database.保存する(new 会員 { 閲覧者 = "reader", VIPである = false });
+        await database.保存する(new フォロー { フォロワーID = "reader", 作者ID = "author" });
+        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
         // 購入は保存しない。
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
         database.計測を開始する();
@@ -156,7 +156,7 @@ public sealed class 閲覧事実取得テスト
     }
 
     [Fact]
-    public async Task 無料限定は非フォロワーを拒否する()
+    public async Task フォロワー限定の無料ストーリーは非フォロワーを拒否する()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -167,7 +167,7 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 閲覧者 = "reader", VIPである = false });
+        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
         // 購入は保存しない。
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
         database.計測を開始する();
@@ -181,7 +181,7 @@ public sealed class 閲覧事実取得テスト
     }
 
     [Fact]
-    public async Task 有料公開はVIPなら購入確認なしで読める()
+    public async Task 全体公開の有料ストーリーはVIPなら購入確認なしで読める()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -192,7 +192,7 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 閲覧者 = "reader", VIPである = true });
+        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = true });
         // 購入は保存しない。
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
         database.計測を開始する();
@@ -206,7 +206,7 @@ public sealed class 閲覧事実取得テスト
     }
 
     [Fact]
-    public async Task 有料公開は一般会員も購入済みなら読める()
+    public async Task 全体公開の有料ストーリーは一般会員でも購入済みなら読める()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -217,7 +217,7 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 閲覧者 = "reader", VIPである = false });
+        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
         await database.購入を保存する("reader", "story");
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
         database.計測を開始する();
@@ -231,7 +231,7 @@ public sealed class 閲覧事実取得テスト
     }
 
     [Fact]
-    public async Task 有料公開は未購入の一般会員を拒否する()
+    public async Task 全体公開の有料ストーリーは未購入の一般会員を拒否する()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -242,7 +242,7 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 閲覧者 = "reader", VIPである = false });
+        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
         // 購入は保存しない。
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
         database.計測を開始する();
@@ -256,7 +256,7 @@ public sealed class 閲覧事実取得テスト
     }
 
     [Fact]
-    public async Task 有料限定はフォロー済みVIPなら購入確認なしで読める()
+    public async Task フォロワー限定の有料ストーリーはフォロー済みVIPなら購入確認なしで読める()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -266,8 +266,8 @@ public sealed class 閲覧事実取得テスト
             new 料金区分.有料()
         );
         await database.保存する(story);
-        await database.保存する(new フォロー { 閲覧者 = "reader", 作者 = "author" });
-        await database.保存する(new 会員 { 閲覧者 = "reader", VIPである = true });
+        await database.保存する(new フォロー { フォロワーID = "reader", 作者ID = "author" });
+        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = true });
         // 購入は保存しない。
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
         database.計測を開始する();
@@ -281,7 +281,7 @@ public sealed class 閲覧事実取得テスト
     }
 
     [Fact]
-    public async Task 有料限定はフォロー済み購入者が読める()
+    public async Task フォロワー限定の有料ストーリーはフォロー済みで購入済みの一般会員なら読める()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -291,8 +291,8 @@ public sealed class 閲覧事実取得テスト
             new 料金区分.有料()
         );
         await database.保存する(story);
-        await database.保存する(new フォロー { 閲覧者 = "reader", 作者 = "author" });
-        await database.保存する(new 会員 { 閲覧者 = "reader", VIPである = false });
+        await database.保存する(new フォロー { フォロワーID = "reader", 作者ID = "author" });
+        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
         await database.購入を保存する("reader", "story");
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
         database.計測を開始する();
@@ -306,7 +306,7 @@ public sealed class 閲覧事実取得テスト
     }
 
     [Fact]
-    public async Task 有料限定はフォロー済みでも未購入の一般会員を拒否する()
+    public async Task フォロワー限定の有料ストーリーはフォロー済みでも未購入の一般会員を拒否する()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -316,8 +316,8 @@ public sealed class 閲覧事実取得テスト
             new 料金区分.有料()
         );
         await database.保存する(story);
-        await database.保存する(new フォロー { 閲覧者 = "reader", 作者 = "author" });
-        await database.保存する(new 会員 { 閲覧者 = "reader", VIPである = false });
+        await database.保存する(new フォロー { フォロワーID = "reader", 作者ID = "author" });
+        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
         // 購入は保存しない。
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
         database.計測を開始する();
@@ -331,7 +331,7 @@ public sealed class 閲覧事実取得テスト
     }
 
     [Fact]
-    public async Task 非フォロワーはVIPでも限定作品を読めない()
+    public async Task 非フォロワーはVIPでもフォロワー限定ストーリーを読めない()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -342,7 +342,7 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 閲覧者 = "reader", VIPである = true });
+        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = true });
         // 購入は保存しない。
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
         database.計測を開始する();
@@ -356,7 +356,7 @@ public sealed class 閲覧事実取得テスト
     }
 
     [Fact]
-    public async Task 非フォロワーは購入済みでも限定作品を読めない()
+    public async Task 非フォロワーは購入済みでもフォロワー限定ストーリーを読めない()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -367,7 +367,7 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 閲覧者 = "reader", VIPである = false });
+        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
         await database.購入を保存する("reader", "story");
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
         database.計測を開始する();
@@ -383,7 +383,7 @@ public sealed class 閲覧事実取得テスト
     [Theory]
     [InlineData("story", true)]
     [InlineData("other", false)]
-    public async Task 対象作品だけの購入と別作品だけの購入を区別する(
+    public async Task 対象ストーリーだけの購入と別ストーリーだけの購入を区別する(
         string purchasedStoryId,
         bool expectedAllowed
     )
@@ -402,7 +402,7 @@ public sealed class 閲覧事実取得テスト
             new 料金区分.有料()
         );
         await database.保存する(story, other);
-        // 両作品を購入したデータでは、作品IDの比較を反転しても検出できない。
+        // 両ストーリーを購入したデータでは、ストーリーIDの比較を反転しても検出できない。
         await database.購入を保存する("reader", purchasedStoryId);
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
 
@@ -413,7 +413,7 @@ public sealed class 閲覧事実取得テスト
     }
 
     [Fact]
-    public async Task 他人や別作品の事実は閲覧許可に流用されない()
+    public async Task 他人や別ストーリーの事実は閲覧許可に流用されない()
     {
         await using var database = await テスト用データベース.作成する();
         var story = new ストーリー(
@@ -429,7 +429,7 @@ public sealed class 閲覧事実取得テスト
             new 料金区分.有料()
         );
         await database.保存する(story, other);
-        await database.保存する(new 会員 { 閲覧者 = "someone-else", VIPである = true });
+        await database.保存する(new 会員 { 利用者ID = "someone-else", VIPである = true });
         await database.購入を保存する("someone-else", "story");
         await database.購入を保存する("reader", "other");
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
@@ -452,8 +452,8 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(
             story,
-            new フォロー { 閲覧者 = "reader", 作者 = "someone-else" },
-            new フォロー { 閲覧者 = "someone-else", 作者 = "author" }
+            new フォロー { フォロワーID = "reader", 作者ID = "someone-else" },
+            new フォロー { フォロワーID = "someone-else", 作者ID = "author" }
         );
         var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
 
