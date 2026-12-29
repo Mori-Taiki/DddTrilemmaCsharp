@@ -10,22 +10,18 @@ public closed record 閲覧判定
 {
     public static 閲覧判定 開始する(ストーリー story, 利用者ID viewer)
     {
-        ArgumentNullException.ThrowIfNull(story);
-        ArgumentNullException.ThrowIfNull(viewer);
-        // Mutable版でも、継続はエンティティではなく開始時の不変な値を捕捉する。
-        var storyId = story.ID;
-        var author = story.作者;
-        var visibility = story.公開範囲;
-        var price = story.料金区分;
-
-        if (author == viewer)
+        if (story.作者 == viewer)
             return new 判定完了(new 許可());
 
-        return visibility switch
+        // Mutable版でも、継続はエンティティではなく開始時の不変な値を捕捉する。
+        var storyId = story.ID;
+        var price = story.料金区分;
+
+        return story.公開範囲 switch
         {
             公開範囲.全体公開 => 料金区分を確認する(),
             公開範囲.フォロワー限定 => new 事実取得待ち(
-                new フォロー確認が必要(viewer, author, fact =>
+                new フォロー確認が必要(viewer, story.作者, fact =>
                     fact.フォローしている
                         ? 料金区分を確認する()
                         : new 判定完了(new 拒否(閲覧拒否理由.フォローが必要)))
@@ -39,16 +35,13 @@ public closed record 閲覧判定
                 new VIP会員確認が必要(viewer, fact =>
                     fact.VIPである
                         ? new 判定完了(new 許可())
-                        : 購入を確認する())
+                        : new 事実取得待ち(
+                            new 購入確認が必要(viewer, storyId, purchase =>
+                                new 判定完了(purchase.購入済み
+                                    ? new 許可()
+                                    : new 拒否(閲覧拒否理由.購入が必要)))))
             ),
         };
-
-        閲覧判定 購入を確認する() => new 事実取得待ち(
-            new 購入確認が必要(viewer, storyId, fact =>
-                new 判定完了(fact.購入済み
-                    ? new 許可()
-                    : new 拒否(閲覧拒否理由.購入が必要)))
-        );
     }
 }
 

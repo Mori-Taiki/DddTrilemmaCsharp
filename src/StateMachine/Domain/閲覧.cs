@@ -10,8 +10,6 @@ public closed record 閲覧判定
 {
     public static 閲覧判定 開始する(ストーリー story, 利用者ID viewer)
     {
-        ArgumentNullException.ThrowIfNull(story);
-        ArgumentNullException.ThrowIfNull(viewer);
         if (story.作者 == viewer)
             return new 判定完了(new 許可());
         return story.公開範囲 switch

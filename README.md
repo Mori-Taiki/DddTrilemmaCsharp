@@ -128,7 +128,7 @@ SQLiteの初期データは起動時に投入されます。各方式はそれ�
 
 `閲覧判定`・`閲覧結果`・`事実要求` は、いずれもケースごとに異なるデータを持つ判別共用体です。C# 15の `closed record` で基底型を定義し、末端のケースを `sealed record` にすると、コンパイラはswitch式がすべてのケースを扱っているかを検査できます。このサンプルでは警告 `CS8509` をビルドエラーとして扱います。要求を追加して対応する分岐を書き忘れると、ビルド時にその箇所が分かります。
 
-C# 15の `union` 宣言は共通の基底型を持たない型も束ねられますが、値型の `default` で内部値がnullになる状態を持ちます。今回はすべてのケースをドメイン側で定義できるので、閉じた参照型の階層を選び、参照のnullは入口で検証します。[closed recordの検証記事](https://zenn.dev/jtechjapan_pub/articles/csharp15-closed-record-json)
+C# 15の `union` 宣言は共通の基底型を持たない型も束ねられますが、値型の `default` で内部値がnullになる状態を持ちます。今回はすべてのケースをドメイン側で定義できるので、閉じた参照型の階層を選び、外部入力はHTTP・DBの境界で検証します。[closed recordの検証記事](https://zenn.dev/jtechjapan_pub/articles/csharp15-closed-record-json)
 
 フォロー・VIP会員・購入の回答にはそれぞれ別の型があります。たとえば、`VIP会員確認が必要` に購入確認の結果を渡すとコンパイルエラーになります。ただし、別の人の購入履歴を読んでも回答の型は同じです。クエリが正しい利用者の履歴を取得したかはテストで確かめます。[事実の型](src/StateMachine/Domain/閲覧の事実.cs)・[利用者IDとストーリーID](src/StateMachine/Domain/識別子.cs)
 
