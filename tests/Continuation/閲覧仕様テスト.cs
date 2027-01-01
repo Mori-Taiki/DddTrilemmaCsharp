@@ -101,7 +101,7 @@ public sealed class 閲覧仕様テスト
         );
         Assert.Equal(viewer, フォロー確認.閲覧者);
         Assert.Equal(story.作者, フォロー確認.作者);
-        var フォロー確認後 = フォロー確認.再開する(new フォロー確認結果(true));
+        var フォロー確認後 = フォロー確認.続ける(new フォロー確認結果(true));
 
         Assert.Equal(new 許可(), Assert.IsType<判定完了>(フォロー確認後).結果);
     }
@@ -123,7 +123,7 @@ public sealed class 閲覧仕様テスト
         );
         Assert.Equal(viewer, フォロー確認.閲覧者);
         Assert.Equal(story.作者, フォロー確認.作者);
-        var フォロー確認後 = フォロー確認.再開する(new フォロー確認結果(false));
+        var フォロー確認後 = フォロー確認.続ける(new フォロー確認結果(false));
 
         Assert.Equal(
             new 拒否(閲覧拒否理由.フォローが必要),
@@ -147,7 +147,7 @@ public sealed class 閲覧仕様テスト
             Assert.IsType<事実取得待ち>(開始時点).要求
         );
         Assert.Equal(viewer, VIP会員確認.閲覧者);
-        var VIP会員確認後 = VIP会員確認.再開する(new VIP会員確認結果(true));
+        var VIP会員確認後 = VIP会員確認.続ける(new VIP会員確認結果(true));
 
         Assert.Equal(new 許可(), Assert.IsType<判定完了>(VIP会員確認後).結果);
     }
@@ -168,13 +168,13 @@ public sealed class 閲覧仕様テスト
             Assert.IsType<事実取得待ち>(開始時点).要求
         );
         Assert.Equal(viewer, VIP会員確認.閲覧者);
-        var VIP会員確認後 = VIP会員確認.再開する(new VIP会員確認結果(false));
+        var VIP会員確認後 = VIP会員確認.続ける(new VIP会員確認結果(false));
         var 購入確認 = Assert.IsType<購入確認が必要>(
             Assert.IsType<事実取得待ち>(VIP会員確認後).要求
         );
         Assert.Equal(viewer, 購入確認.閲覧者);
         Assert.Equal(story.ID, 購入確認.ストーリーID);
-        var 購入確認後 = 購入確認.再開する(new 購入確認結果(true));
+        var 購入確認後 = 購入確認.続ける(new 購入確認結果(true));
 
         Assert.Equal(new 許可(), Assert.IsType<判定完了>(購入確認後).結果);
     }
@@ -195,13 +195,13 @@ public sealed class 閲覧仕様テスト
             Assert.IsType<事実取得待ち>(開始時点).要求
         );
         Assert.Equal(viewer, VIP会員確認.閲覧者);
-        var VIP会員確認後 = VIP会員確認.再開する(new VIP会員確認結果(false));
+        var VIP会員確認後 = VIP会員確認.続ける(new VIP会員確認結果(false));
         var 購入確認 = Assert.IsType<購入確認が必要>(
             Assert.IsType<事実取得待ち>(VIP会員確認後).要求
         );
         Assert.Equal(viewer, 購入確認.閲覧者);
         Assert.Equal(story.ID, 購入確認.ストーリーID);
-        var 購入確認後 = 購入確認.再開する(new 購入確認結果(false));
+        var 購入確認後 = 購入確認.続ける(new 購入確認結果(false));
 
         Assert.Equal(new 拒否(閲覧拒否理由.購入が必要), Assert.IsType<判定完了>(購入確認後).結果);
     }
@@ -223,12 +223,12 @@ public sealed class 閲覧仕様テスト
         );
         Assert.Equal(viewer, フォロー確認.閲覧者);
         Assert.Equal(story.作者, フォロー確認.作者);
-        var フォロー確認後 = フォロー確認.再開する(new フォロー確認結果(true));
+        var フォロー確認後 = フォロー確認.続ける(new フォロー確認結果(true));
         var VIP会員確認 = Assert.IsType<VIP会員確認が必要>(
             Assert.IsType<事実取得待ち>(フォロー確認後).要求
         );
         Assert.Equal(viewer, VIP会員確認.閲覧者);
-        var VIP会員確認後 = VIP会員確認.再開する(new VIP会員確認結果(true));
+        var VIP会員確認後 = VIP会員確認.続ける(new VIP会員確認結果(true));
 
         Assert.Equal(new 許可(), Assert.IsType<判定完了>(VIP会員確認後).結果);
     }
@@ -250,18 +250,18 @@ public sealed class 閲覧仕様テスト
         );
         Assert.Equal(viewer, フォロー確認.閲覧者);
         Assert.Equal(story.作者, フォロー確認.作者);
-        var フォロー確認後 = フォロー確認.再開する(new フォロー確認結果(true));
+        var フォロー確認後 = フォロー確認.続ける(new フォロー確認結果(true));
         var VIP会員確認 = Assert.IsType<VIP会員確認が必要>(
             Assert.IsType<事実取得待ち>(フォロー確認後).要求
         );
         Assert.Equal(viewer, VIP会員確認.閲覧者);
-        var VIP会員確認後 = VIP会員確認.再開する(new VIP会員確認結果(false));
+        var VIP会員確認後 = VIP会員確認.続ける(new VIP会員確認結果(false));
         var 購入確認 = Assert.IsType<購入確認が必要>(
             Assert.IsType<事実取得待ち>(VIP会員確認後).要求
         );
         Assert.Equal(viewer, 購入確認.閲覧者);
         Assert.Equal(story.ID, 購入確認.ストーリーID);
-        var 購入確認後 = 購入確認.再開する(new 購入確認結果(true));
+        var 購入確認後 = 購入確認.続ける(new 購入確認結果(true));
 
         Assert.Equal(new 許可(), Assert.IsType<判定完了>(購入確認後).結果);
     }
@@ -283,18 +283,18 @@ public sealed class 閲覧仕様テスト
         );
         Assert.Equal(viewer, フォロー確認.閲覧者);
         Assert.Equal(story.作者, フォロー確認.作者);
-        var フォロー確認後 = フォロー確認.再開する(new フォロー確認結果(true));
+        var フォロー確認後 = フォロー確認.続ける(new フォロー確認結果(true));
         var VIP会員確認 = Assert.IsType<VIP会員確認が必要>(
             Assert.IsType<事実取得待ち>(フォロー確認後).要求
         );
         Assert.Equal(viewer, VIP会員確認.閲覧者);
-        var VIP会員確認後 = VIP会員確認.再開する(new VIP会員確認結果(false));
+        var VIP会員確認後 = VIP会員確認.続ける(new VIP会員確認結果(false));
         var 購入確認 = Assert.IsType<購入確認が必要>(
             Assert.IsType<事実取得待ち>(VIP会員確認後).要求
         );
         Assert.Equal(viewer, 購入確認.閲覧者);
         Assert.Equal(story.ID, 購入確認.ストーリーID);
-        var 購入確認後 = 購入確認.再開する(new 購入確認結果(false));
+        var 購入確認後 = 購入確認.続ける(new 購入確認結果(false));
 
         Assert.Equal(new 拒否(閲覧拒否理由.購入が必要), Assert.IsType<判定完了>(購入確認後).結果);
     }
@@ -316,7 +316,7 @@ public sealed class 閲覧仕様テスト
         );
         Assert.Equal(viewer, フォロー確認.閲覧者);
         Assert.Equal(story.作者, フォロー確認.作者);
-        var フォロー確認後 = フォロー確認.再開する(new フォロー確認結果(false));
+        var フォロー確認後 = フォロー確認.続ける(new フォロー確認結果(false));
 
         Assert.Equal(
             new 拒否(閲覧拒否理由.フォローが必要),

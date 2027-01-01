@@ -32,14 +32,14 @@ internal static class 閲覧の実行
             Assert.Equal(reader.ID, request.閲覧者);
             Assert.Equal(story.作者, request.作者);
             requested.Add(取得する事実.フォロー確認);
-            return request.再開する(reader.フォローの回答);
+            return request.続ける(reader.フォローの回答);
         }
 
         閲覧判定 VIP会員確認に答える(VIP会員確認が必要 request)
         {
             Assert.Equal(reader.ID, request.閲覧者);
             requested.Add(取得する事実.VIP会員確認);
-            return request.再開する(reader.VIP会員の回答);
+            return request.続ける(reader.VIP会員の回答);
         }
 
         閲覧判定 購入確認に答える(購入確認が必要 request)
@@ -47,7 +47,7 @@ internal static class 閲覧の実行
             Assert.Equal(reader.ID, request.閲覧者);
             Assert.Equal(story.ID, request.ストーリーID);
             requested.Add(取得する事実.購入確認);
-            return request.再開する(reader.購入の回答);
+            return request.続ける(reader.購入の回答);
         }
     }
 }

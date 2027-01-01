@@ -12,7 +12,6 @@ dotnet = str(Path(sys.argv[1]).resolve()) if len(sys.argv) > 1 else "dotnet"
 def check(implementation, variant, model, setter_diagnostic):
     src = root / "src" / implementation
     model = f"{implementation}/{model}"
-    resume = "再開する"
     with tempfile.TemporaryDirectory(prefix="ddd-type-check-") as directory:
         target = Path(directory)
         for source in (src / "Domain").glob("*.cs"):
@@ -60,23 +59,24 @@ def check(implementation, variant, model, setter_diagnostic):
         ]
 
         fact_sources = [
-            ("フォロー確認が必要", "facts.フォローしているか(new 利用者ID(\"reader\"), new 利用者ID(\"author\"), default)"),
-            ("VIP会員確認が必要", "facts.VIP会員か(request.閲覧者, default)"),
-            ("購入確認が必要", "facts.購入済みか(new 利用者ID(\"reader\"), new ストーリーID(\"story\"), default)"),
+            ("フォロー確認が必要", "フォロー確認をする", "facts.フォローしているか(new 利用者ID(\"reader\"), new 利用者ID(\"author\"), default)"),
+            ("VIP会員確認が必要", "VIP会員確認をする", "facts.VIP会員か(request.閲覧者, default)"),
+            ("購入確認が必要", "購入確認をする", "facts.購入済みか(new 利用者ID(\"reader\"), new ストーリーID(\"story\"), default)"),
         ]
-        for request_type, _ in fact_sources:
-            for other_type, query in fact_sources:
+        for request_type, state_method, _ in fact_sources:
+            step = state_method if implementation == "StateMachine" else "続ける"
+            for other_type, _, query in fact_sources:
                 if request_type == other_type:
                     continue
                 invalid_operations.append((
                     f"{request_type}に{other_type}の取得結果は渡せない",
                     f"public static async Task<閲覧判定> Run({request_type} request, Demo.Api.閲覧事実取得 facts) "
-                    f"=> request.{resume}(await {query});",
+                    f"=> request.{step}(await {query});",
                     "CS1503",
                 ))
             invalid_operations.append((
                 f"{request_type}に生のboolは渡せない",
-                f"public static 閲覧判定 Run({request_type} request) => request.{resume}(true);",
+                f"public static 閲覧判定 Run({request_type} request) => request.{step}(true);",
                 "CS1503",
             ))
 

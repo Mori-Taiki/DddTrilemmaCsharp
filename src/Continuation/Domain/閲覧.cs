@@ -54,14 +54,14 @@ public closed record 事実要求;
 public sealed record フォロー確認が必要(
     利用者ID 閲覧者,
     利用者ID 作者,
-    Func<フォロー確認結果, 閲覧判定> 再開する
+    Func<フォロー確認結果, 閲覧判定> 続ける
 ) : 事実要求;
 public sealed record VIP会員確認が必要(
     利用者ID 閲覧者,
-    Func<VIP会員確認結果, 閲覧判定> 再開する
+    Func<VIP会員確認結果, 閲覧判定> 続ける
 ) : 事実要求;
 public sealed record 購入確認が必要(
     利用者ID 閲覧者,
     ストーリーID ストーリーID,
-    Func<購入確認結果, 閲覧判定> 再開する
+    Func<購入確認結果, 閲覧判定> 続ける
 ) : 事実要求;
