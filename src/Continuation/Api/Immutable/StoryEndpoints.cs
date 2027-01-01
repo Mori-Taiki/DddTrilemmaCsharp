@@ -3,21 +3,23 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Demo.Api;
 
-public static class ストーリーAPI
+public static class StoryEndpoints
 {
-    public static void 登録する(WebApplication app)
+    public static void Map(WebApplication app)
     {
-        app.MapGet("/stories", async (AppDb db, CancellationToken ct) => await db
-                .ストーリー一覧.AsNoTracking()
-                .OrderBy(x => x.ID)
+        app.MapGet("/stories", async (AppDb db, CancellationToken ct) =>
+            await db
+                .Stories.AsNoTracking()
+                .OrderBy(x => x.Id)
                 .Select(x => new
                 {
-                    id = x.ID,
-                    authorId = x.作者,
-                    visibility = x.公開範囲,
-                    price = x.料金区分,
+                    id = x.Id,
+                    authorId = x.Author,
+                    visibility = x.Visibility,
+                    price = x.Price,
                 })
-                .ToListAsync(ct));
+                .ToListAsync(ct)
+        );
 
         app.MapGet(
             "/stories/{id}/view",
@@ -25,8 +27,7 @@ public static class ストーリーAPI
                 string id,
                 string? viewer,
                 AppDb db,
-                閲覧判定サービス service,
-                ILogger<閲覧判定サービス> log,
+                ViewDecisionService service,
                 CancellationToken ct
             ) =>
             {
@@ -37,20 +38,13 @@ public static class ストーリーAPI
                     return Results.BadRequest(new { error = "viewer is required" });
 
                 var row = await db
-                    .ストーリー一覧.AsNoTracking()
-                    .SingleOrDefaultAsync(x => x.ID == storyId.値, ct);
+                    .Stories.AsNoTracking()
+                    .SingleOrDefaultAsync(x => x.Id == storyId.値, ct);
                 if (row is null)
                     return Results.NotFound();
 
-                var result = await service.判定する(row.復元する(), viewerId, ct);
-
-                log.LogInformation(
-                    "Decision {Trace}; fact queries={Count} (story load excluded)",
-                    string.Join(" -> ", result.判定経路),
-                    result.事実取得回数
-                );
-
-                return Results.Json(result, statusCode: result.許可 ? 200 : 403);
+                var result = await service.DecideAsync(row.ToDomain(), viewerId, ct);
+                return Results.Json(result, statusCode: result.Allowed ? 200 : 403);
             }
         );
 
@@ -58,14 +52,14 @@ public static class ストーリーAPI
             "/stories/{id}/visibility",
             async Task<IResult> (
                 string id,
-                公開範囲変更要求 request,
+                UpdateVisibilityRequest request,
                 AppDb db,
                 CancellationToken ct
             ) =>
             {
-                var visibility = 境界変換.公開範囲にする(request.公開範囲);
+                var visibility = BoundaryConversion.ParseVisibility(request.Visibility);
                 if (
-                    !利用者ID.作成を試みる(request.実行者, out var actor)
+                    !利用者ID.作成を試みる(request.Actor, out var actor)
                     || !ストーリーID.作成を試みる(id, out var storyId)
                     || visibility is null
                 )
@@ -73,15 +67,15 @@ public static class ストーリーAPI
                         new { error = "actor and valid visibility are required" }
                     );
 
-                var row = await db.ストーリー一覧.SingleOrDefaultAsync(x => x.ID == storyId.値, ct);
+                var row = await db.Stories.SingleOrDefaultAsync(x => x.Id == storyId.値, ct);
                 if (row is null)
                     return Results.NotFound();
 
-                var story = row.復元する();
+                var story = row.ToDomain();
                 var result = story.公開範囲を変える(visibility, actor);
                 if (result is 変更完了 changed)
                 {
-                    row.反映する(changed.変更後);
+                    row.Apply(changed.変更後);
                     await db.SaveChangesAsync(ct);
                 }
 
@@ -91,7 +85,7 @@ public static class ストーリーAPI
                         new
                         {
                             id = success.変更後.ID.値,
-                            visibility = 境界変換.文字列にする(success.変更後.公開範囲),
+                            visibility = BoundaryConversion.Format(success.変更後.公開範囲),
                         }
                     ),
                     変更拒否 d => Results.Json(

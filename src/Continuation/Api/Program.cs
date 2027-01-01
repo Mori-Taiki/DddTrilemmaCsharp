@@ -1,6 +1,5 @@
 using System.Text.Json.Serialization;
 using Demo.Api;
-using Demo.Domain;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,15 +17,15 @@ builder.Services.AddDbContextFactory<AppDb>(o =>
         new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = dbPath }.ToString()
     )
 );
-builder.Services.AddScoped<閲覧事実取得, EfCore閲覧事実取得>();
-builder.Services.AddScoped<閲覧判定サービス>();
+builder.Services.AddScoped<IViewFactReader, EfCoreViewFactReader>();
+builder.Services.AddScoped<ViewDecisionService>();
 
 var app = builder.Build();
 app.UseExceptionHandler();
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
-    await 初期データ.投入する(scope.ServiceProvider.GetRequiredService<AppDb>());
+    await SeedData.EnsureSeededAsync(scope.ServiceProvider.GetRequiredService<AppDb>());
 }
 
 app.MapGet("/", () =>
@@ -42,7 +41,7 @@ app.MapGet("/", () =>
     }
 );
 
-ストーリーAPI.登録する(app);
+StoryEndpoints.Map(app);
 
 app.Run();
 

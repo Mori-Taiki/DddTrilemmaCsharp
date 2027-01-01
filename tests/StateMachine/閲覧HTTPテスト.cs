@@ -23,7 +23,7 @@ public sealed class 閲覧HTTPテスト
             )
         );
         // フォローは保存しない。
-        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
+        await database.保存する(new MembershipRow { UserId = "reader", IsVip = false });
         // 購入は保存しない。
         await using var app = new テスト用アプリ(database);
         using var client = app.CreateClient();
@@ -35,11 +35,8 @@ public sealed class 閲覧HTTPテスト
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.True(body.GetProperty("allowed").GetBoolean());
         Assert.Equal(JsonValueKind.Null, body.GetProperty("reason").ValueKind);
-        Assert.Equal(
-            new[] { "許可" },
-            body.GetProperty("trace").EnumerateArray().Select(x => x.GetString())
-        );
-        Assert.Equal(0, body.GetProperty("factQueries").GetInt32());
+        Assert.False(body.TryGetProperty("trace", out _));
+        Assert.False(body.TryGetProperty("factQueries", out _));
     }
 
     [Fact]
@@ -55,7 +52,7 @@ public sealed class 閲覧HTTPテスト
             )
         );
         // フォローは保存しない。
-        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
+        await database.保存する(new MembershipRow { UserId = "reader", IsVip = false });
         // 購入は保存しない。
         await using var app = new テスト用アプリ(database);
         using var client = app.CreateClient();
@@ -67,11 +64,8 @@ public sealed class 閲覧HTTPテスト
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.False(body.GetProperty("allowed").GetBoolean());
         Assert.Equal("フォローが必要", body.GetProperty("reason").GetString());
-        Assert.Equal(
-            new[] { "フォロー確認が必要", "拒否" },
-            body.GetProperty("trace").EnumerateArray().Select(x => x.GetString())
-        );
-        Assert.Equal(1, body.GetProperty("factQueries").GetInt32());
+        Assert.False(body.TryGetProperty("trace", out _));
+        Assert.False(body.TryGetProperty("factQueries", out _));
     }
 
     [Fact]
@@ -104,7 +98,7 @@ public sealed class 閲覧HTTPテスト
         await using var app = new テスト用アプリ();
         await using var failingApp = app.WithWebHostBuilder(builder =>
             builder.ConfigureTestServices(services =>
-                services.AddScoped<閲覧事実取得, 障害を起こす事実取得>()
+                services.AddScoped<IViewFactReader, FailingFactReader>()
             )
         );
         using var client = failingApp.CreateClient();
@@ -117,18 +111,18 @@ public sealed class 閲覧HTTPテスト
         Assert.Equal(500, body.GetProperty("status").GetInt32());
     }
 
-    private sealed class 障害を起こす事実取得 : 閲覧事実取得
+    private sealed class FailingFactReader : IViewFactReader
     {
-        public Task<フォロー確認結果> フォローしているか(
+        public Task<フォロー確認結果> IsFollowingAsync(
             利用者ID viewer,
             利用者ID author,
             CancellationToken ct
         ) => throw new IOException();
 
-        public Task<VIP会員確認結果> VIP会員か(利用者ID viewer, CancellationToken ct) =>
+        public Task<VIP会員確認結果> IsVipAsync(利用者ID viewer, CancellationToken ct) =>
             throw new IOException();
 
-        public Task<購入確認結果> 購入済みか(
+        public Task<購入確認結果> HasPurchasedAsync(
             利用者ID viewer,
             ストーリーID storyId,
             CancellationToken ct

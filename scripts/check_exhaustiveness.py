@@ -17,7 +17,7 @@ def check(implementation, variant, model, setter_diagnostic):
         for source in (src / "Domain").glob("*.cs"):
             shutil.copy(source, target)
         shutil.copy(src / "Domain" / variant / "ストーリー.cs", target)
-        for name in ["境界変換.cs", "閲覧判定サービス.cs"]:
+        for name in ["BoundaryConversion.cs", "ViewDecisionService.cs"]:
             shutil.copy(src / "Api" / name, target)
         shutil.copy(root / "global.json", target / "global.json")
         project = target / "Probe.csproj"
@@ -59,9 +59,9 @@ def check(implementation, variant, model, setter_diagnostic):
         ]
 
         fact_sources = [
-            ("フォロー確認が必要", "フォロー確認をする", "facts.フォローしているか(new 利用者ID(\"reader\"), new 利用者ID(\"author\"), default)"),
-            ("VIP会員確認が必要", "VIP会員確認をする", "facts.VIP会員か(request.閲覧者, default)"),
-            ("購入確認が必要", "購入確認をする", "facts.購入済みか(new 利用者ID(\"reader\"), new ストーリーID(\"story\"), default)"),
+            ("フォロー確認が必要", "フォロー確認をする", "facts.IsFollowingAsync(new 利用者ID(\"reader\"), new 利用者ID(\"author\"), default)"),
+            ("VIP会員確認が必要", "VIP会員確認をする", "facts.IsVipAsync(request.閲覧者, default)"),
+            ("購入確認が必要", "購入確認をする", "facts.HasPurchasedAsync(new 利用者ID(\"reader\"), new ストーリーID(\"story\"), default)"),
         ]
         for request_type, state_method, _ in fact_sources:
             step = state_method if implementation == "StateMachine" else "続ける"
@@ -70,7 +70,7 @@ def check(implementation, variant, model, setter_diagnostic):
                     continue
                 invalid_operations.append((
                     f"{request_type}に{other_type}の取得結果は渡せない",
-                    f"public static async Task<閲覧判定> Run({request_type} request, Demo.Api.閲覧事実取得 facts) "
+                    f"public static async Task<閲覧判定> Run({request_type} request, Demo.Api.IViewFactReader facts) "
                     f"=> request.{step}(await {query});",
                     "CS1503",
                 ))

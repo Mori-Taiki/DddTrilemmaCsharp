@@ -3,53 +3,53 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Demo.Api;
 
-public sealed class フォロー
+public sealed class FollowRow
 {
-    public string フォロワーID { get; set; } = "";
-    public string 作者ID { get; set; } = "";
+    public string FollowerId { get; set; } = "";
+    public string AuthorId { get; set; } = "";
 }
 
-public sealed class 会員
+public sealed class MembershipRow
 {
-    public string 利用者ID { get; set; } = "";
-    public bool VIPである { get; set; }
+    public string UserId { get; set; } = "";
+    public bool IsVip { get; set; }
 }
 
-public sealed class 購入
+public sealed class PurchaseRow
 {
-    public string 利用者ID { get; set; } = "";
-    public string ストーリーID { get; set; } = "";
+    public string UserId { get; set; } = "";
+    public string StoryId { get; set; } = "";
 }
 
 public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
 {
-    public DbSet<ストーリー行> ストーリー一覧 => Set<ストーリー行>();
+    public DbSet<StoryRow> Stories => Set<StoryRow>();
 
-    public DbSet<フォロー> フォロー関係 => Set<フォロー>();
+    public DbSet<FollowRow> Follows => Set<FollowRow>();
 
-    public DbSet<会員> 会員一覧 => Set<会員>();
+    public DbSet<MembershipRow> Memberships => Set<MembershipRow>();
 
-    public DbSet<購入> 購入履歴 => Set<購入>();
+    public DbSet<PurchaseRow> Purchases => Set<PurchaseRow>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
-        b.Entity<ストーリー行>().HasKey(x => x.ID);
-        b.Entity<ストーリー行>().Property(x => x.作者).IsRequired();
-        b.Entity<ストーリー行>().Property(x => x.公開範囲).IsRequired();
-        b.Entity<ストーリー行>().Property(x => x.料金区分).IsRequired();
+        b.Entity<StoryRow>().HasKey(x => x.Id);
+        b.Entity<StoryRow>().Property(x => x.Author).IsRequired();
+        b.Entity<StoryRow>().Property(x => x.Visibility).IsRequired();
+        b.Entity<StoryRow>().Property(x => x.Price).IsRequired();
 
-        b.Entity<フォロー>().HasKey(x => new { x.フォロワーID, x.作者ID });
+        b.Entity<FollowRow>().HasKey(x => new { x.FollowerId, x.AuthorId });
 
-        b.Entity<会員>().HasKey(x => x.利用者ID);
+        b.Entity<MembershipRow>().HasKey(x => x.UserId);
 
-        b.Entity<購入>().HasKey(x => new { x.利用者ID, x.ストーリーID });
-        b.Entity<購入>().HasOne<ストーリー行>().WithMany().HasForeignKey(x => x.ストーリーID);
+        b.Entity<PurchaseRow>().HasKey(x => new { x.UserId, x.StoryId });
+        b.Entity<PurchaseRow>().HasOne<StoryRow>().WithMany().HasForeignKey(x => x.StoryId);
     }
 }
 
-public sealed class EfCore閲覧事実取得(IDbContextFactory<AppDb> factory) : 閲覧事実取得
+public sealed class EfCoreViewFactReader(IDbContextFactory<AppDb> factory) : IViewFactReader
 {
-    public async Task<フォロー確認結果> フォローしているか(
+    public async Task<フォロー確認結果> IsFollowingAsync(
         利用者ID viewer,
         利用者ID author,
         CancellationToken ct
@@ -58,22 +58,22 @@ public sealed class EfCore閲覧事実取得(IDbContextFactory<AppDb> factory) :
         await using var db = await factory.CreateDbContextAsync(ct);
         return new フォロー確認結果(
             await db
-                .フォロー関係.AsNoTracking()
-                .AnyAsync(x => x.フォロワーID == viewer.値 && x.作者ID == author.値, ct)
+                .Follows.AsNoTracking()
+                .AnyAsync(x => x.FollowerId == viewer.値 && x.AuthorId == author.値, ct)
         );
     }
 
-    public async Task<VIP会員確認結果> VIP会員か(利用者ID viewer, CancellationToken ct)
+    public async Task<VIP会員確認結果> IsVipAsync(利用者ID viewer, CancellationToken ct)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
         return new VIP会員確認結果(
             await db
-                .会員一覧.AsNoTracking()
-                .AnyAsync(x => x.利用者ID == viewer.値 && x.VIPである, ct)
+                .Memberships.AsNoTracking()
+                .AnyAsync(x => x.UserId == viewer.値 && x.IsVip, ct)
         );
     }
 
-    public async Task<購入確認結果> 購入済みか(
+    public async Task<購入確認結果> HasPurchasedAsync(
         利用者ID viewer,
         ストーリーID storyId,
         CancellationToken ct
@@ -82,22 +82,22 @@ public sealed class EfCore閲覧事実取得(IDbContextFactory<AppDb> factory) :
         await using var db = await factory.CreateDbContextAsync(ct);
         return new 購入確認結果(
             await db
-                .購入履歴.AsNoTracking()
-                .AnyAsync(x => x.利用者ID == viewer.値 && x.ストーリーID == storyId.値, ct)
+                .Purchases.AsNoTracking()
+                .AnyAsync(x => x.UserId == viewer.値 && x.StoryId == storyId.値, ct)
         );
     }
 }
 
-public static class 初期データ
+public static class SeedData
 {
-    public static async Task 投入する(AppDb db)
+    public static async Task EnsureSeededAsync(AppDb db)
     {
         await db.Database.EnsureCreatedAsync();
-        if (await db.ストーリー一覧.AnyAsync())
+        if (await db.Stories.AnyAsync())
             return;
 
-        db.ストーリー一覧.AddRange(
-            new ストーリー行(
+        db.Stories.AddRange(
+            new StoryRow(
                 new ストーリー(
                     new ストーリーID("public-free"),
                     new 利用者ID("author"),
@@ -105,7 +105,7 @@ public static class 初期データ
                     new 料金区分.無料()
                 )
             ),
-            new ストーリー行(
+            new StoryRow(
                 new ストーリー(
                     new ストーリーID("public-paid"),
                     new 利用者ID("author"),
@@ -113,7 +113,7 @@ public static class 初期データ
                     new 料金区分.有料()
                 )
             ),
-            new ストーリー行(
+            new StoryRow(
                 new ストーリー(
                     new ストーリーID("followers-free"),
                     new 利用者ID("author"),
@@ -121,7 +121,7 @@ public static class 初期データ
                     new 料金区分.無料()
                 )
             ),
-            new ストーリー行(
+            new StoryRow(
                 new ストーリー(
                     new ストーリーID("followers-paid"),
                     new 利用者ID("author"),
@@ -132,12 +132,12 @@ public static class 初期データ
         );
 
         foreach (var follower in new[] { "follower", "vip", "buyer" })
-            db.フォロー関係.Add(new() { フォロワーID = follower, 作者ID = "author" });
+            db.Follows.Add(new() { FollowerId = follower, AuthorId = "author" });
 
-        db.会員一覧.Add(new() { 利用者ID = "vip", VIPである = true });
+        db.Memberships.Add(new() { UserId = "vip", IsVip = true });
 
         foreach (var id in new[] { "public-paid", "followers-paid" })
-            db.購入履歴.Add(new() { 利用者ID = "buyer", ストーリーID = id });
+            db.Purchases.Add(new() { UserId = "buyer", StoryId = id });
 
         await db.SaveChangesAsync();
     }

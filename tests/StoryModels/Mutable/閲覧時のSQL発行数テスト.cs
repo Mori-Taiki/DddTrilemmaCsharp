@@ -21,18 +21,17 @@ public sealed class 閲覧時のSQL発行数テスト
     {
         await using var database = await テスト用データベース.作成する();
         await using var db = database.CreateDbContext();
-        await 初期データ.投入する(db);
+        await SeedData.EnsureSeededAsync(db);
         var story = await db
-            .ストーリー一覧.AsNoTracking()
+            .Stories.AsNoTracking()
             .SingleAsync(x => x.ID == new ストーリーID("followers-paid"));
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID(viewer), default);
+        var result = await service.DecideAsync(story, new 利用者ID(viewer), default);
 
         Assert.True(database.クエリ数 == expectedQueries, caseName);
-        Assert.Equal(expectedQueries, result.事実取得回数);
-        Assert.Equal(expectedReason is null, result.許可);
-        Assert.Equal(expectedReason, result.理由);
+        Assert.Equal(expectedReason is null, result.Allowed);
+        Assert.Equal(expectedReason, result.Reason);
     }
 }

@@ -48,9 +48,9 @@ dotnet run --project src/StateMachine/Api
 curl 'http://localhost:5080/stories/followers-paid/view?viewer=vip'
 ```
 
-初期データで `viewer` だけを変えてみると、同じストーリーでも確認する事実が変わります。応答の `trace` には、ドメインが出した要求と最終結果が順に並びます。`factQueries` はストーリーを取得した後に、フォロー・VIP会員資格・購入についてDBに問い合わせた回数です。
+初期データで `viewer` だけを変えてみると、同じストーリーでも確認する事実（DBへの問い合わせ回数）と結果が変わります。APIの応答には業務上の判定結果（`allowed` と `reason`）だけを返し、実際に発行されたSQLの回数は統合テストで検証します。
 
-| viewer | 確認する事実（要求順） | 結果 | factQueries |
+| viewer | 確認する事実（要求順） | 結果 | 事実取得SQL数 |
 |---|---|---|---:|
 | `author` | なし | 許可 | 0 |
 | `guest` | フォロー | 拒否（フォローが必要） | 1 |
@@ -78,7 +78,7 @@ curl 'http://localhost:5080/stories/followers-paid/view?viewer=vip'
 | 分岐を書く場所 | `VIP会員確認が必要` 型の `VIP会員確認をする(VIP会員確認結果)` メソッド | `閲覧判定.開始する` が要求を作るときに渡すラムダ |
 | 要求が持つもの | 判定を続けるための対象ストーリーと閲覧者 | 問い合わせに使うIDと `Func<VIP会員確認結果, 閲覧判定> 続ける` |
 | サービスからの呼び出し | `要求.VIP会員確認をする(回答)` など（状態ごとの遷移メソッド） | `要求.続ける(回答)`（保持している関数の呼び出し） |
-| コード | [ドメイン](src/StateMachine/Domain/閲覧.cs)・[サービス](src/StateMachine/Api/閲覧判定サービス.cs) | [ドメイン](src/Continuation/Domain/閲覧.cs)・[サービス](src/Continuation/Api/閲覧判定サービス.cs) |
+| コード | [ドメイン](src/StateMachine/Domain/閲覧.cs)・[サービス](src/StateMachine/Api/ViewDecisionService.cs) | [ドメイン](src/Continuation/Domain/閲覧.cs)・[サービス](src/Continuation/Api/ViewDecisionService.cs) |
 
 StateMachineでは、回答を受け取った後の処理を要求型のメソッドに書きます。Continuationでは、要求を作る側が続きの処理を関数として渡します。同じ種類の要求にも呼び出し元に応じた関数を渡せるので、閲覧ルールを `閲覧判定.開始する` から順に読めます。この関数が保持するのは判定を始めたときのストーリーIDや料金区分などの値であり、可変モデルでもストーリー本体は保持しません。[同じ継続を異なる回答で再開するテスト](tests/Continuation/継続テスト.cs)
 
@@ -97,8 +97,8 @@ StateMachineでは、回答を受け取った後の処理を要求型のメソ�
 | | Immutable | Mutable |
 |---|---|---|
 | 業務メソッド | 元のストーリーは変更せず、`変更完了(変更後)` で新しいインスタンスを返す | メソッド内でストーリー自身の状態を変える。外からの代入は `private set` で制限する |
-| 保存 | 追跡中の `ストーリー行` に変更後の値を反映し、`SaveChangesAsync` を呼ぶ | 同じ `DbContext` で取得したストーリーを変更し、`SaveChangesAsync` を呼ぶ |
-| コード（StateMachine版） | [ストーリー](src/StateMachine/Domain/Immutable/ストーリー.cs)・[行への変換](src/StateMachine/Api/Immutable/ストーリー行.cs)・[保存](src/StateMachine/Api/Immutable/ストーリーAPI.cs) | [ストーリー](src/StateMachine/Domain/Mutable/ストーリー.cs)・[EFのマッピング](src/StateMachine/Api/Mutable/Database.cs)・[保存](src/StateMachine/Api/Mutable/ストーリーAPI.cs) |
+| 保存 | 追跡中の `StoryRow` に変更後の値を反映し、`SaveChangesAsync` を呼ぶ | 同じ `DbContext` で取得したストーリーを変更し、`SaveChangesAsync` を呼ぶ |
+| コード（StateMachine版） | [ストーリー](src/StateMachine/Domain/Immutable/ストーリー.cs)・[行への変換](src/StateMachine/Api/Immutable/StoryRow.cs)・[保存](src/StateMachine/Api/Immutable/StoryEndpoints.cs) | [ストーリー](src/StateMachine/Domain/Mutable/ストーリー.cs)・[EFのマッピング](src/StateMachine/Api/Mutable/Database.cs)・[保存](src/StateMachine/Api/Mutable/StoryEndpoints.cs) |
 
 不変版では、変更前のストーリーを受け取って新しい値を返す関数として状態遷移を表せます。保存するときには、その値を永続化用の行に反映する処理が必要です。可変版ではストーリーを直接マッピングするので、EF Coreがストーリーの変更を追跡できます。どちらもDBアクセスはドメインの外に置き、閲覧時には `AsNoTracking` でストーリーを読みます。[EF Coreの変更追跡](https://learn.microsoft.com/en-us/ef/core/change-tracking/#tracking-from-queries)・[カプセル化したドメインのマッピング](https://learn.microsoft.com/en-us/archive/msdn-magazine/2017/september/data-points-ddd-friendlier-ef-core-2-0)
 

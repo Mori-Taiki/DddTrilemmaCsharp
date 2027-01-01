@@ -20,7 +20,7 @@ public sealed class 変更追跡テスト
 
         await using (var db = database.CreateDbContext())
         {
-            var story = await db.ストーリー一覧.SingleAsync(x => x.ID == new ストーリーID("story"));
+            var story = await db.Stories.SingleAsync(x => x.ID == new ストーリーID("story"));
             var result = story.公開範囲を変える(
                 new 公開範囲.フォロワー限定(),
                 new 利用者ID("author")
@@ -30,7 +30,7 @@ public sealed class 変更追跡テスト
         }
 
         await using var verification = database.CreateDbContext();
-        var saved = await verification.ストーリー一覧.SingleAsync();
+        var saved = await verification.Stories.SingleAsync();
         Assert.Equal(new ストーリーID("story"), saved.ID);
         Assert.Equal(new 利用者ID("author"), saved.作者);
         Assert.Equal(new 料金区分.有料(), saved.料金区分);
@@ -59,9 +59,9 @@ public sealed class 変更追跡テスト
 
         await using (var db = database.CreateDbContext())
         {
-            var story = await db.ストーリー一覧.SingleAsync();
+            var story = await db.Stories.SingleAsync();
             var result = story.公開範囲を変える(
-                Demo.Api.境界変換.公開範囲にする(visibility)!,
+                Demo.Api.BoundaryConversion.ParseVisibility(visibility)!,
                 new 利用者ID(actor)
             );
             Assert.True(result == new 変更拒否(expectedReason), caseName);
@@ -69,7 +69,7 @@ public sealed class 変更追跡テスト
         }
 
         await using var verification = database.CreateDbContext();
-        var saved = await verification.ストーリー一覧.SingleAsync();
+        var saved = await verification.Stories.SingleAsync();
         Assert.Equal(new 公開範囲.全体公開(), saved.公開範囲);
     }
 
@@ -88,12 +88,12 @@ public sealed class 変更追跡テスト
 
         await using (var db = database.CreateDbContext())
         {
-            var story = await db.ストーリー一覧.SingleAsync();
+            var story = await db.Stories.SingleAsync();
             story.公開範囲を変える(new 公開範囲.フォロワー限定(), new 利用者ID("author"));
         }
 
         await using var verification = database.CreateDbContext();
-        var saved = await verification.ストーリー一覧.SingleAsync();
+        var saved = await verification.Stories.SingleAsync();
         Assert.Equal(new 公開範囲.全体公開(), saved.公開範囲);
     }
 
@@ -112,13 +112,13 @@ public sealed class 変更追跡テスト
 
         await using (var db = database.CreateDbContext())
         {
-            var story = await db.ストーリー一覧.AsNoTracking().SingleAsync();
+            var story = await db.Stories.AsNoTracking().SingleAsync();
             story.公開範囲を変える(new 公開範囲.フォロワー限定(), new 利用者ID("author"));
             Assert.Equal(0, await db.SaveChangesAsync());
         }
 
         await using var verification = database.CreateDbContext();
-        var saved = await verification.ストーリー一覧.SingleAsync();
+        var saved = await verification.Stories.SingleAsync();
         Assert.Equal(new 公開範囲.全体公開(), saved.公開範囲);
     }
 
@@ -134,11 +134,11 @@ public sealed class 変更追跡テスト
         await using var db = database.CreateDbContext();
         await db.Database.ExecuteSqlAsync(
             $"""
-            INSERT INTO "ストーリー一覧" ("ID", "作者", "公開範囲", "料金区分")
+            INSERT INTO "Stories" ("ID", "作者", "公開範囲", "料金区分")
             VALUES ('story', 'author', {visibility}, {price})
             """
         );
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => db.ストーリー一覧.SingleAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.Stories.SingleAsync());
     }
 }

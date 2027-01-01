@@ -17,17 +17,16 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 利用者ID = "author", VIPである = false });
+        await database.保存する(new MembershipRow { UserId = "author", IsVip = false });
         // 購入は保存しない。
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID("author"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("author"), default);
 
-        Assert.True(result.許可);
-        Assert.Null(result.理由);
+        Assert.True(result.Allowed);
+        Assert.Null(result.Reason);
         Assert.Equal(0, database.クエリ数);
-        Assert.Equal(0, result.事実取得回数);
     }
 
     [Fact]
@@ -42,17 +41,16 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 利用者ID = "author", VIPである = false });
+        await database.保存する(new MembershipRow { UserId = "author", IsVip = false });
         // 購入は保存しない。
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID("author"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("author"), default);
 
-        Assert.True(result.許可);
-        Assert.Null(result.理由);
+        Assert.True(result.Allowed);
+        Assert.Null(result.Reason);
         Assert.Equal(0, database.クエリ数);
-        Assert.Equal(0, result.事実取得回数);
     }
 
     [Fact]
@@ -67,17 +65,16 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 利用者ID = "author", VIPである = false });
+        await database.保存する(new MembershipRow { UserId = "author", IsVip = false });
         // 購入は保存しない。
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID("author"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("author"), default);
 
-        Assert.True(result.許可);
-        Assert.Null(result.理由);
+        Assert.True(result.Allowed);
+        Assert.Null(result.Reason);
         Assert.Equal(0, database.クエリ数);
-        Assert.Equal(0, result.事実取得回数);
     }
 
     [Fact]
@@ -92,17 +89,16 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 利用者ID = "author", VIPである = false });
+        await database.保存する(new MembershipRow { UserId = "author", IsVip = false });
         // 購入は保存しない。
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID("author"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("author"), default);
 
-        Assert.True(result.許可);
-        Assert.Null(result.理由);
+        Assert.True(result.Allowed);
+        Assert.Null(result.Reason);
         Assert.Equal(0, database.クエリ数);
-        Assert.Equal(0, result.事実取得回数);
     }
 
     [Fact]
@@ -117,17 +113,16 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
+        await database.保存する(new MembershipRow { UserId = "reader", IsVip = false });
         // 購入は保存しない。
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID("reader"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("reader"), default);
 
-        Assert.True(result.許可);
-        Assert.Null(result.理由);
+        Assert.True(result.Allowed);
+        Assert.Null(result.Reason);
         Assert.Equal(0, database.クエリ数);
-        Assert.Equal(0, result.事実取得回数);
     }
 
     [Fact]
@@ -141,18 +136,17 @@ public sealed class 閲覧事実取得テスト
             new 料金区分.無料()
         );
         await database.保存する(story);
-        await database.保存する(new フォロー { フォロワーID = "reader", 作者ID = "author" });
-        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
+        await database.保存する(new FollowRow { FollowerId = "reader", AuthorId = "author" });
+        await database.保存する(new MembershipRow { UserId = "reader", IsVip = false });
         // 購入は保存しない。
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID("reader"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("reader"), default);
 
-        Assert.True(result.許可);
-        Assert.Null(result.理由);
+        Assert.True(result.Allowed);
+        Assert.Null(result.Reason);
         Assert.Equal(1, database.クエリ数);
-        Assert.Equal(1, result.事実取得回数);
     }
 
     [Fact]
@@ -167,17 +161,16 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
+        await database.保存する(new MembershipRow { UserId = "reader", IsVip = false });
         // 購入は保存しない。
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID("reader"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("reader"), default);
 
-        Assert.False(result.許可);
-        Assert.Equal(閲覧拒否理由.フォローが必要, result.理由);
+        Assert.False(result.Allowed);
+        Assert.Equal(閲覧拒否理由.フォローが必要, result.Reason);
         Assert.Equal(1, database.クエリ数);
-        Assert.Equal(1, result.事実取得回数);
     }
 
     [Fact]
@@ -192,17 +185,16 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = true });
+        await database.保存する(new MembershipRow { UserId = "reader", IsVip = true });
         // 購入は保存しない。
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID("reader"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("reader"), default);
 
-        Assert.True(result.許可);
-        Assert.Null(result.理由);
+        Assert.True(result.Allowed);
+        Assert.Null(result.Reason);
         Assert.Equal(1, database.クエリ数);
-        Assert.Equal(1, result.事実取得回数);
     }
 
     [Fact]
@@ -217,17 +209,16 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
+        await database.保存する(new MembershipRow { UserId = "reader", IsVip = false });
         await database.購入を保存する("reader", "story");
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID("reader"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("reader"), default);
 
-        Assert.True(result.許可);
-        Assert.Null(result.理由);
+        Assert.True(result.Allowed);
+        Assert.Null(result.Reason);
         Assert.Equal(2, database.クエリ数);
-        Assert.Equal(2, result.事実取得回数);
     }
 
     [Fact]
@@ -242,17 +233,16 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
+        await database.保存する(new MembershipRow { UserId = "reader", IsVip = false });
         // 購入は保存しない。
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID("reader"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("reader"), default);
 
-        Assert.False(result.許可);
-        Assert.Equal(閲覧拒否理由.購入が必要, result.理由);
+        Assert.False(result.Allowed);
+        Assert.Equal(閲覧拒否理由.購入が必要, result.Reason);
         Assert.Equal(2, database.クエリ数);
-        Assert.Equal(2, result.事実取得回数);
     }
 
     [Fact]
@@ -266,18 +256,17 @@ public sealed class 閲覧事実取得テスト
             new 料金区分.有料()
         );
         await database.保存する(story);
-        await database.保存する(new フォロー { フォロワーID = "reader", 作者ID = "author" });
-        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = true });
+        await database.保存する(new FollowRow { FollowerId = "reader", AuthorId = "author" });
+        await database.保存する(new MembershipRow { UserId = "reader", IsVip = true });
         // 購入は保存しない。
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID("reader"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("reader"), default);
 
-        Assert.True(result.許可);
-        Assert.Null(result.理由);
+        Assert.True(result.Allowed);
+        Assert.Null(result.Reason);
         Assert.Equal(2, database.クエリ数);
-        Assert.Equal(2, result.事実取得回数);
     }
 
     [Fact]
@@ -291,18 +280,17 @@ public sealed class 閲覧事実取得テスト
             new 料金区分.有料()
         );
         await database.保存する(story);
-        await database.保存する(new フォロー { フォロワーID = "reader", 作者ID = "author" });
-        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
+        await database.保存する(new FollowRow { FollowerId = "reader", AuthorId = "author" });
+        await database.保存する(new MembershipRow { UserId = "reader", IsVip = false });
         await database.購入を保存する("reader", "story");
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID("reader"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("reader"), default);
 
-        Assert.True(result.許可);
-        Assert.Null(result.理由);
+        Assert.True(result.Allowed);
+        Assert.Null(result.Reason);
         Assert.Equal(3, database.クエリ数);
-        Assert.Equal(3, result.事実取得回数);
     }
 
     [Fact]
@@ -316,18 +304,17 @@ public sealed class 閲覧事実取得テスト
             new 料金区分.有料()
         );
         await database.保存する(story);
-        await database.保存する(new フォロー { フォロワーID = "reader", 作者ID = "author" });
-        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
+        await database.保存する(new FollowRow { FollowerId = "reader", AuthorId = "author" });
+        await database.保存する(new MembershipRow { UserId = "reader", IsVip = false });
         // 購入は保存しない。
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID("reader"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("reader"), default);
 
-        Assert.False(result.許可);
-        Assert.Equal(閲覧拒否理由.購入が必要, result.理由);
+        Assert.False(result.Allowed);
+        Assert.Equal(閲覧拒否理由.購入が必要, result.Reason);
         Assert.Equal(3, database.クエリ数);
-        Assert.Equal(3, result.事実取得回数);
     }
 
     [Fact]
@@ -342,17 +329,16 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = true });
+        await database.保存する(new MembershipRow { UserId = "reader", IsVip = true });
         // 購入は保存しない。
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID("reader"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("reader"), default);
 
-        Assert.False(result.許可);
-        Assert.Equal(閲覧拒否理由.フォローが必要, result.理由);
+        Assert.False(result.Allowed);
+        Assert.Equal(閲覧拒否理由.フォローが必要, result.Reason);
         Assert.Equal(1, database.クエリ数);
-        Assert.Equal(1, result.事実取得回数);
     }
 
     [Fact]
@@ -367,17 +353,16 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(story);
         // フォローは保存しない。
-        await database.保存する(new 会員 { 利用者ID = "reader", VIPである = false });
+        await database.保存する(new MembershipRow { UserId = "reader", IsVip = false });
         await database.購入を保存する("reader", "story");
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
         database.計測を開始する();
 
-        var result = await service.判定する(story, new 利用者ID("reader"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("reader"), default);
 
-        Assert.False(result.許可);
-        Assert.Equal(閲覧拒否理由.フォローが必要, result.理由);
+        Assert.False(result.Allowed);
+        Assert.Equal(閲覧拒否理由.フォローが必要, result.Reason);
         Assert.Equal(1, database.クエリ数);
-        Assert.Equal(1, result.事実取得回数);
     }
 
     [Theory]
@@ -404,12 +389,12 @@ public sealed class 閲覧事実取得テスト
         await database.保存する(story, other);
         // 両ストーリーを購入したデータでは、ストーリーIDの比較を反転しても検出できない。
         await database.購入を保存する("reader", purchasedStoryId);
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
 
-        var result = await service.判定する(story, new 利用者ID("reader"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("reader"), default);
 
-        Assert.Equal(expectedAllowed, result.許可);
-        Assert.Equal(expectedAllowed ? (閲覧拒否理由?)null : 閲覧拒否理由.購入が必要, result.理由);
+        Assert.Equal(expectedAllowed, result.Allowed);
+        Assert.Equal(expectedAllowed ? (閲覧拒否理由?)null : 閲覧拒否理由.購入が必要, result.Reason);
     }
 
     [Fact]
@@ -429,15 +414,15 @@ public sealed class 閲覧事実取得テスト
             new 料金区分.有料()
         );
         await database.保存する(story, other);
-        await database.保存する(new 会員 { 利用者ID = "someone-else", VIPである = true });
+        await database.保存する(new MembershipRow { UserId = "someone-else", IsVip = true });
         await database.購入を保存する("someone-else", "story");
         await database.購入を保存する("reader", "other");
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
 
-        var result = await service.判定する(story, new 利用者ID("reader"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("reader"), default);
 
-        Assert.False(result.許可);
-        Assert.Equal(閲覧拒否理由.購入が必要, result.理由);
+        Assert.False(result.Allowed);
+        Assert.Equal(閲覧拒否理由.購入が必要, result.Reason);
     }
 
     [Fact]
@@ -452,14 +437,14 @@ public sealed class 閲覧事実取得テスト
         );
         await database.保存する(
             story,
-            new フォロー { フォロワーID = "reader", 作者ID = "someone-else" },
-            new フォロー { フォロワーID = "someone-else", 作者ID = "author" }
+            new FollowRow { FollowerId = "reader", AuthorId = "someone-else" },
+            new FollowRow { FollowerId = "someone-else", AuthorId = "author" }
         );
-        var service = new 閲覧判定サービス(new EfCore閲覧事実取得(database));
+        var service = new ViewDecisionService(new EfCoreViewFactReader(database));
 
-        var result = await service.判定する(story, new 利用者ID("reader"), default);
+        var result = await service.DecideAsync(story, new 利用者ID("reader"), default);
 
-        Assert.False(result.許可);
-        Assert.Equal(閲覧拒否理由.フォローが必要, result.理由);
+        Assert.False(result.Allowed);
+        Assert.Equal(閲覧拒否理由.フォローが必要, result.Reason);
     }
 }

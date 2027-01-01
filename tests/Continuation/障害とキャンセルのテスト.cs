@@ -14,10 +14,10 @@ public sealed class 障害とキャンセルのテスト
             new 公開範囲.全体公開(),
             new 料金区分.有料()
         );
-        var service = new 閲覧判定サービス(new 障害を起こす事実取得());
+        var service = new ViewDecisionService(new FailingFactReader());
 
         await Assert.ThrowsAsync<IOException>(() =>
-            service.判定する(story, new 利用者ID("reader"), default)
+            service.DecideAsync(story, new 利用者ID("reader"), default)
         );
     }
 
@@ -29,34 +29,34 @@ public sealed class 障害とキャンセルのテスト
         var story = new ストーリー(
             new ストーリーID("story"),
             new 利用者ID("author"),
-            境界変換.公開範囲にする(visibility)!,
-            境界変換.料金区分にする(price)!
+            BoundaryConversion.ParseVisibility(visibility)!,
+            BoundaryConversion.ParsePrice(price)!
         );
         // 呼び出されるとIOExceptionになる取得先でも、先にキャンセルされる。
-        var service = new 閲覧判定サービス(new 障害を起こす事実取得());
+        var service = new ViewDecisionService(new FailingFactReader());
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
         var exception = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            service.判定する(story, new 利用者ID("reader"), cancellation.Token)
+            service.DecideAsync(story, new 利用者ID("reader"), cancellation.Token)
         );
 
         Assert.Equal(cancellation.Token, exception.CancellationToken);
     }
 
     // 障害・キャンセルの経路を安定して再現する。呼び出し順序は検証しない。
-    private sealed class 障害を起こす事実取得 : 閲覧事実取得
+    private sealed class FailingFactReader : IViewFactReader
     {
-        public Task<フォロー確認結果> フォローしているか(
+        public Task<フォロー確認結果> IsFollowingAsync(
             利用者ID viewer,
             利用者ID author,
             CancellationToken ct
         ) => throw new IOException();
 
-        public Task<VIP会員確認結果> VIP会員か(利用者ID viewer, CancellationToken ct) =>
+        public Task<VIP会員確認結果> IsVipAsync(利用者ID viewer, CancellationToken ct) =>
             throw new IOException();
 
-        public Task<購入確認結果> 購入済みか(
+        public Task<購入確認結果> HasPurchasedAsync(
             利用者ID viewer,
             ストーリーID storyId,
             CancellationToken ct
